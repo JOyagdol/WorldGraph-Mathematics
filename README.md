@@ -2,7 +2,7 @@
 
 Research code for *Room-Level Indoor Position Estimation as Soft Conjunctive Pattern Matching on a 3D Building Digital Twin World Graph*.
 
-Which room could produce this view? The system represents visible furniture, doors, windows and their spatial relationships as an **Observed View Graph**. It matches that graph against rooms in a CityGML 2.0 digital twin and returns a ranked list of candidate spaces. On 336 prepared view-graph queries from the e-Type 201 building, the Full method ranked the target first **245 times (72.92%)** and took **62.3 ms per query** on average with the reference map in memory.
+Which room could produce this view? The system represents visible furniture, doors, windows and their spatial relationships as an **Observed View Graph**. It matches that graph against rooms in a CityGML 2.0 digital twin and returns a ranked list of candidate spaces. On 336 prepared view graphs from one e-Type 201 development sequence, exact correspondence scoring ranked the target uniquely first in **169 queries (50.30%)**. Using opening and host-wall evidence to resolve equal scores raised this to **203 queries (60.42%)**. The target was guaranteed a top-three place in **208 queries (61.90%)**, up from 198. Both methods searched the same ten spaces. See the [scoring and reproduction guide](docs/retrieval/manuscript_scores.md).
 
 ![Figure 1. A CityGML building becomes a World Graph, an indoor view becomes an Observed View Graph, and matching produces ranked rooms and supporting evidence.](docs/figures/world-graph-localization-framework.png)
 
