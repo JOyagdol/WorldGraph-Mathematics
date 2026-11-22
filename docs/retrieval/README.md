@@ -2,6 +2,9 @@
 
 이 폴더는 Neo4j world graph 기반 room retrieval 영역을 관리한다.
 
+The [manuscript score implementation](manuscript_scores.md) ranks rooms with the exact joint score, the deterministic category-first score, or object evidence alone.
+
+
 범위:
 
 1. OVG-to-Cypher query generation.

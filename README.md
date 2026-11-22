@@ -8,7 +8,9 @@ Which room could produce this view? The system represents visible furniture, doo
 
 *Figure 1. The paper’s localization framework. The scores in the diagram illustrate an individual prediction. Table 8 reports the measured results.*
 
-## Table 8 · Room retrieval from a single view
+## Table 8 (v14) · Room retrieval from a single view
+
+This table reports the opening-based ranking rule and uses the displayed position after tie-breaking. The later manuscript evaluates exact and category-first matching under a tie-aware protocol. The [equation-based scoring guide](docs/retrieval/manuscript_scores.md) describes those objectives and provides an executable example.
 
 Each query comes from one rendered view in a single first-floor capture sequence. All three settings searched the same **10 building-wide candidate spaces**. The 336 target views cover E101 (16), the open-plan living room and kitchen E102+E103 (288), and E104 (32). The living room and kitchen count as one target because they form a continuous physical space.
 
@@ -24,7 +26,7 @@ Each query comes from one rendered view in a single first-floor capture sequence
 
 **What was timed?** On an AMD Ryzen 7 2700X CPU, the timer ran from normalization of the prepared query graph through anchor selection, matching and final ranking or abstention. Each query and setting received one warm-up and three timed runs. The table gives the mean and sample standard deviation of the three 336-query run means. Image processing, map loading and disk I/O were outside the timer. Retrieval ran entirely in memory.
 
-## Table 6 · Three example queries against Neo4j
+## Table 6 (v14) · Three example queries against Neo4j
 
 The earlier Cypher experiment queried the building graph in Neo4j and ranked E102 and E103 as separate rooms. The original retrieval logs and a separate warm profiling run give two timing measurements for each case.
 
