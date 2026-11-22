@@ -46,3 +46,30 @@ the ledger identity and removed edge IDs. Snapshot mismatches and unsupported
 policy identifiers are rejected. With the same observations and scorer, the
 objects-only variant must retain the same category weights and scores; joint
 matching may change its correspondence and object/relation score breakdown.
+
+## Applying the same support to opening nodes
+
+The optional `room_supported_opening_nodes_v1` preparation starts from the
+host-scoped physical Room candidates. Some baseline Room graphs acquire every
+opening of a storey through a shared container boundary. Such nodes can still
+contribute object evidence after their unsupported `HOSTED_BY` edge is removed.
+
+For a Room with a validated prism, retain an opening if its host has geometric
+support in that Room or a direct stored graph edge links the opening and Room.
+Remove an opening and its incident edges only if it has positive host support
+in another Room and lacks either form of evidence in this Room. Openings with
+globally unresolved host geometry keep their baseline node membership. A direct
+`CONNECTS` link protects the opening node, but does not certify a hosted edge.
+The policy is a choice of evidence for a retrieval candidate. Physical visibility
+and completeness of the source model remain separate questions.
+
+Run the preparation once on the snapshot and existing source ledger. Explicit
+space grouping takes place after scoping the individual Rooms.
+
+```powershell
+python scripts/retrieval/prepare_opening_membership.py --graph-json snapshot.json --hosted-support-ledger hosted_support_ledger.json --space-groups groups.json --output scoped_candidates.json
+python scripts/retrieval/run_manuscript_scores.py --reference-bundle scoped_candidates.json --observation observation.json --variant exact
+```
+
+Each Room records removed node and edge IDs in
+`membership.opening_node_scope`. A merged space retains its members’ provenance.

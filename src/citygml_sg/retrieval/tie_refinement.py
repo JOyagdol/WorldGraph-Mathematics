@@ -4,10 +4,14 @@ from collections import defaultdict
 from citygml_sg.ovg.validation.oracle_observation import normalize_observation, select_anchors
 from citygml_sg.retrieval.graph_matching.joint_matcher import rank_rooms
 from citygml_sg.retrieval.manuscript_scores import ManuscriptReference
-from citygml_sg.retrieval.opening_pattern_ranker import ABSTENT, prepare_opening_patterns, rank_opening_evidence
+from citygml_sg.retrieval.opening_pattern_ranker import (
+    ABSTENT, METHOD_VERSION as ORIGINAL_GATE, SHARED_WALL_ONLY, prepare_opening_patterns,
+    rank_opening_evidence,
+)
 
 
 METHOD_VERSION = "evidence_tie_refinement_v1"
+SHARED_WALL_REFINEMENT = "evidence_tie_refinement_shared_wall_v1"
 
 
 def _blocks(report, pool):
@@ -48,7 +52,8 @@ def refine_ties(primary, secondary, candidate_ids):
     first = _blocks(primary, pool)
     second = _blocks(secondary, pool)
     result = {
-        "method_version": METHOD_VERSION, "candidate_count": len(ids),
+        "method_version": (SHARED_WALL_REFINEMENT if secondary["method_version"] == SHARED_WALL_ONLY
+                           else METHOD_VERSION), "candidate_count": len(ids),
         "components": [{"method_version": report["method_version"], "variant": report["variant"],
                         "status": report["status"]} for report in (primary, secondary)],
         "status": primary["status"], "ranking": [],
@@ -72,13 +77,14 @@ def refine_ties(primary, secondary, candidate_ids):
 class OpeningTieReference:
     """Preload a single reference pool for exact-score and opening-pattern ranking."""
 
-    def __init__(self, candidates, opening_config, *, core_rank=rank_rooms):
+    def __init__(self, candidates, opening_config, *, core_rank=rank_rooms, gate_policy=ORIGINAL_GATE):
         self.candidates = list(candidates)
         self.ids = tuple(room["room_id"] for room in self.candidates)
         self.exact = ManuscriptReference(self.candidates)
         self.patterns = prepare_opening_patterns(self.candidates)
         self.config = opening_config
         self.core_rank = core_rank
+        self.gate_policy = gate_policy
 
     def rank(self, raw_observation):
         """Score fresh normalized observations under each method's own anchor policy."""
@@ -87,6 +93,6 @@ class OpeningTieReference:
                                  self.config["anchor_threshold"])
         opening = rank_opening_evidence(
             anchors, self.candidates, config=self.config, variant="full",
-            reference_patterns=self.patterns, core_rank=self.core_rank,
+            reference_patterns=self.patterns, core_rank=self.core_rank, gate_policy=self.gate_policy,
         )
         return refine_ties(exact, opening, self.ids)

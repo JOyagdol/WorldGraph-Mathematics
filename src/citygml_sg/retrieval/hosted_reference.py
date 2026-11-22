@@ -7,6 +7,7 @@ other relation remain unchanged. This is not enabled by the default builder.
 """
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -20,6 +21,7 @@ from citygml_sg.retrieval.reference_graph import _snapshot_records, normalize_se
 
 
 POLICY = "semantic_host_wall_layer_room_support_v1"
+OPENING_NODE_POLICY = "room_supported_opening_nodes_v1"
 
 
 def content_hash(value):
@@ -46,6 +48,61 @@ def _clip(subject, boundary):
             if after >= 0:
                 result.append(current)
             previous, before = current, after
+    return result
+
+
+def scope_opening_nodes(source_candidates, ledger, snapshot):
+    """Scope existing opening nodes to supported source Rooms before space union.
+
+    Positive host geometry in another Room permits removal of a broad
+    candidate membership. Direct stored Room links always protect membership.
+    An opening with no positive geometric certificate keeps its original scope.
+    """
+    if ledger.get("policy") != POLICY or ledger["provenance"]["snapshot_content_sha256"] != content_hash(snapshot):
+        raise ValueError("Support ledger policy or snapshot mismatch")
+    ledger_id = content_hash(ledger)
+    room_status = ledger["room_geometry_status"]
+    support = defaultdict(set)
+    for row in ledger["relations"]:
+        if row["semantic_host_validated"]:
+            support[row["source"]].update(row["supported_room_ids"])
+    _, edges = _snapshot_records(snapshot)
+    direct_rooms = defaultdict(set)
+    for edge in edges:
+        a, b = edge["source"], edge["target"]
+        if a in support and b in room_status:
+            direct_rooms[a].add(b)
+        if b in support and a in room_status:
+            direct_rooms[b].add(a)
+
+    result = deepcopy(source_candidates)
+    if len({c["room_id"] for c in result}) != len(result):
+        raise ValueError("Duplicate source Room")
+    for room in result:
+        rid = room["room_id"]
+        if "space_group" in room or rid not in room_status:
+            raise ValueError("Apply opening-node scope to source Rooms before grouping")
+        if room["reference_relation_scope"]["ledger_content_sha256"] != ledger_id:
+            raise ValueError("Candidate HOSTED_BY ledger differs from supplied ledger")
+        removed = {
+            n["id"] for n in room["nodes"] if n["label"] == "Opening"
+            and room_status[rid] == "valid_prism" and support[n["id"]]
+            and rid not in support[n["id"]] and rid not in direct_rooms[n["id"]]
+        }
+        initial_edges = room["edges"]
+        room["nodes"] = [n for n in room["nodes"] if n["id"] not in removed]
+        room["edges"] = [e for e in initial_edges if e["source"] not in removed and e["target"] not in removed]
+        membership = room["membership"]
+        if "node_sources" in membership:
+            membership["node_sources"] = {k: v for k, v in membership["node_sources"].items() if k not in removed}
+        membership["opening_node_scope"] = {
+            "policy": OPENING_NODE_POLICY, "ledger_content_sha256": ledger_id,
+            "removed_opening_ids": sorted(removed),
+            "removed_edge_ids": sorted(e["id"] for e in initial_edges if e["source"] in removed or e["target"] in removed),
+        }
+    occurrences = Counter(n["id"] for room in result for n in room["nodes"])
+    for room in result:
+        room["membership"]["shared_node_ids"] = sorted(n["id"] for n in room["nodes"] if occurrences[n["id"]] > 1)
     return result
 
 

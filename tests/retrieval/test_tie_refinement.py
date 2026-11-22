@@ -37,6 +37,17 @@ def test_primary_abstention_and_secondary_abstention():
         (2, [1, None]), (2, [1, None]), (3, [3, None])]
 
 
+def test_shared_wall_control_has_its_own_report_identity():
+    from citygml_sg.retrieval.opening_pattern_ranker import SHARED_WALL_ONLY
+    from citygml_sg.retrieval.tie_refinement import METHOD_VERSION, SHARED_WALL_REFINEMENT
+
+    primary = report("ab")
+    secondary = report("a", "b")
+    assert refine_ties(primary, secondary, "ab")["method_version"] == METHOD_VERSION
+    secondary["method_version"] = SHARED_WALL_ONLY
+    assert refine_ties(primary, secondary, "ab")["method_version"] == SHARED_WALL_REFINEMENT
+
+
 def test_reject_incomplete_pool_and_malformed_blocks():
     valid = report("ab", "c")
     for invalid in (report("abc", "d"), report("ab", "d"), {**valid, "status": "solver_incomplete"}):

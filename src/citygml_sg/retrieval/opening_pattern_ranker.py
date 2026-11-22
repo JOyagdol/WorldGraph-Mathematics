@@ -11,6 +11,8 @@ from citygml_sg.retrieval.graph_matching.joint_matcher import rank_rooms
 
 
 METHOD_VERSION = "shared_wall_or_single_opening_v1"
+SHARED_WALL_ONLY = "shared_wall_only_v1"
+GATE_POLICIES = (METHOD_VERSION, SHARED_WALL_ONLY)
 VARIANTS = ("full", "objects_only", "relations_only")
 ABSTENT = {"abstained_no_anchor", "abstained_no_evidence"}
 
@@ -41,9 +43,13 @@ def prepare_opening_patterns(candidates):
     return patterns
 
 
-def gate_reason(anchors, observed):
+def gate_reason(anchors, observed, policy=METHOD_VERSION):
+    if policy not in GATE_POLICIES:
+        raise ValueError(f"Unsupported opening gate policy: {policy}")
     if any(n >= 2 for n in Counter(wall for _, wall in observed).values()):
         return "shared_wall"
+    if policy == SHARED_WALL_ONLY:
+        return "closed"
     scored = [node for node in anchors["nodes"] if node["scoring"]]
     edges = anchors["edges"]
     if (len(scored) == 1 and scored[0]["label"] == "Opening" and len(observed) == 1
@@ -79,7 +85,7 @@ def decode_rank_key(row):
 
 
 def rank_opening_evidence(anchors, candidates, *, config, variant, reference_patterns=None,
-                          core_rank=rank_rooms):
+                          core_rank=rank_rooms, gate_policy=METHOD_VERSION):
     """Infer one Table 8 variant. Inputs contain normalized anchors and a frozen map.
 
     The component scorer may be replaced by an independently certified exact
@@ -88,12 +94,14 @@ def rank_opening_evidence(anchors, candidates, *, config, variant, reference_pat
     """
     if variant not in VARIANTS:
         raise ValueError(f"Unsupported opening-pattern variant: {variant}")
+    if gate_policy not in GATE_POLICIES:
+        raise ValueError(f"Unsupported opening gate policy: {gate_policy}")
     ids = sorted(room["room_id"] for room in candidates)
     if not ids:
         raise ValueError("Empty candidate pool")
     decimals = config.get("score_tie_decimals", 12)
     identity = {
-        "variant": variant, "method_version": METHOD_VERSION,
+        "variant": variant, "method_version": gate_policy,
         "candidate_ids": ids, "candidate_count": len(ids),
         "candidate_ids_hash": candidate_ids_hash(ids), "score_tie_decimals": decimals,
         "top_score_tie": False, "rank_key_policy": METHOD_VERSION,
@@ -101,7 +109,7 @@ def rank_opening_evidence(anchors, candidates, *, config, variant, reference_pat
         "component_method_version": config["version"], "component_statuses": {},
     }
     observed = () if variant == "objects_only" else opening_pattern(anchors)
-    gate = "disabled" if variant == "objects_only" else gate_reason(anchors, observed)
+    gate = "disabled" if variant == "objects_only" else gate_reason(anchors, observed, gate_policy)
     identity["gate_reason"] = gate
 
     def no_ranking(status):

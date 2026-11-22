@@ -91,6 +91,18 @@ def test_gates_use_distinct_openings_and_injective_host_identity():
     assert match_probability(opening_pattern(split), []) == 0
 
 
+def test_shared_wall_only_retains_single_opening_ties():
+    from citygml_sg.retrieval.opening_pattern_ranker import SHARED_WALL_ONLY
+
+    for query, gate in [(graph(["door"], ["w"]), "closed"),
+                        (graph(["door", "door"], ["w", "w"]), "shared_wall")]:
+        result = rank_opening_evidence(query, candidates(), config=CONFIG, variant="full",
+                                       gate_policy=SHARED_WALL_ONLY)
+        assert result["method_version"] == SHARED_WALL_ONLY and result["gate_reason"] == gate
+        assert result["ranking"][0]["tie_size"] == (2 if gate == "closed" else 1)
+        assert evaluate_retrieval(result, "a")["mtr"] is not None
+
+
 def test_failed_auxiliary_objective_is_not_a_valid_full_answer():
     def partial(anchors, pool, *, config, variant):
         if variant == "full":
