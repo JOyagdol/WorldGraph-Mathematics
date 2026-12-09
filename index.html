@@ -7,8 +7,8 @@
   <meta name="description" content="Young-Hoon Jo, Suk-Hwan Lee and Soo-Yol Ok study how a partial graph of an indoor view can identify rooms in a CityGML building model.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./paper.css">
-  <script src="./paper.js" defer></script>
+  <link rel="stylesheet" href="./paper.css?v=shared-wall">
+  <script src="./paper.js?v=shared-wall" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to paper</a>
@@ -25,17 +25,42 @@
       <div class="actions"><a href="https://github.com/JOyagdol/WorldGraph-Mathematics"><span aria-hidden="true">〈/〉</span> Code</a><a href="#results"><span aria-hidden="true">▥</span> Results</a><a href="#citation"><span aria-hidden="true">❞</span> BibTeX</a></div>
     </div>
 
-    <figure class="teaser wide" aria-labelledby="teaser-title">
-      <div class="figure-head"><h2 id="teaser-title">From a building model to a room ranking</h2>
-      <div class="switch" role="group" aria-label="Map and observation representation" id="view-switch" hidden>
-        <button type="button" data-view="scene" aria-pressed="true">Scene views</button><button type="button" data-view="graph" aria-pressed="false">Graph views</button>
-      </div></div>
-      <div class="rooms">
-        <div class="panel"><div class="crop building" role="img" aria-label="Cutaway illustration of a furnished 3D building model"></div><p><strong>Map</strong> Building World Graph</p></div>
-        <div class="panel"><div class="crop observation" role="img" aria-label="Illustrative indoor view in the public framework diagram"></div><p><strong>Query</strong> Prepared observation graph</p></div>
-        <div class="panel rank-panel"><div class="ranking-preview" aria-label="In the shared-wall example the open-plan space ranks first and E201 ranks second"><div><b>1</b><span>Open-plan living / kitchen</span></div><div><b>2</b><span>E201</span></div></div><p><strong>Output</strong> Candidate room ranking</p></div>
+    <figure class="teaser wide" id="shared-wall" aria-labelledby="teaser-title" data-stage="full">
+      <div class="figure-head">
+        <h2 id="teaser-title">Two doors on the same wall</h2>
+        <div class="switch" id="ranking-switch" role="group" aria-label="Ranking setting for this query" hidden>
+          <button type="button" data-stage="objects" aria-pressed="false">Objects only</button>
+          <button type="button" data-stage="exact" aria-pressed="false">Exact joint</button>
+          <button type="button" data-stage="full" aria-pressed="true">Full ranking</button>
+        </div>
       </div>
-      <figcaption id="figure-note" aria-live="polite">The map and view illustrate the two inputs using the <a href="./figures/public-framework.png">public framework diagram</a>. The ranking is from a separate manuscript example in which two observed doors share a wall.</figcaption>
+      <div class="cue-panels">
+        <div class="cue-panel">
+          <h3>Observed cue</h3>
+          <div class="elevation-stage" role="img" aria-label="Schematic front elevation of one wall containing two distinct door openings.">
+            <div class="elevation"><span class="door door-a"><i></i></span><span class="door door-b"><i></i></span></div>
+          </div>
+          <p>Two distinct doors share a host wall.</p>
+        </div>
+        <div class="cue-panel">
+          <h3>Observation graph</h3>
+          <div class="cue-graph" role="img" aria-label="Door 1 and Door 2 each have a HOSTED_BY relation to the same wall node.">
+            <div class="graph-wiring" aria-hidden="true"><i></i><i></i><b></b></div>
+            <span class="node node-a">Door 1</span><span class="node node-b">Door 2</span>
+            <span class="predicate">HOSTED_BY</span><span class="node node-wall">Wall</span>
+          </div>
+          <p>Both edges point to one wall node.</p>
+        </div>
+        <div class="cue-panel">
+          <h3>Candidate ranking</h3>
+          <div class="rank-display" id="case-ranking" aria-live="polite" aria-atomic="true">
+            <div class="rank-line"><b>1</b><span>Open-plan living / kitchen</span></div>
+            <div class="rank-line"><b>2</b><span>E201</span></div>
+          </div>
+          <p id="rank-caption">The shared-wall cue breaks the tie.</p>
+        </div>
+      </div>
+      <figcaption><b>Shared-wall query (§4.6).</b> The drawing illustrates the relation recorded in the prepared view graph. The rankings are the reported outcomes for this same query.</figcaption>
     </figure>
 
     <section id="abstract" class="abstract text-width">
@@ -51,8 +76,15 @@
         <h3>One assignment for objects and relations</h3><p>The exact matcher maps observed nodes to distinct room nodes with compatible keys. A relation contributes when its endpoints map to nodes joined by a compatible edge. The room score is the fraction of the total weighted evidence explained by that assignment.</p>
         <h3>When rooms tie</h3><p>Full orders spaces by the exact score, then compares secondary object and opening evidence within a tie. In one open-plan view, objects alone tied all ten spaces. Exact matching narrowed first place to two. Two doors on the same wall then distinguished the open-plan space from E201.</p>
       </div>
-      <figure class="paper-fig"><a href="./figures/public-framework.png" aria-label="Open the public framework diagram at full size"><img src="./figures/public-framework.png" width="1450" height="1526" loading="lazy" alt="Public framework schematic with parallel paths for a reference map and indoor observation, followed by matching and a candidate-room ranking."></a>
-        <figcaption><b>Framework.</b> The public repository’s overview of map construction and view matching. Scores in the drawing are illustrative. <a href="./figures/public-framework.png">View full size ↗</a></figcaption></figure>
+      <aside class="score-note" aria-labelledby="score-note-title">
+        <h3 id="score-note-title">What a room score measures</h3>
+        <p>The matcher tests one assignment at a time. Each matched node contributes its anchor weight. Each supported relation contributes its weight multiplied by the strength of its best compatible edge.</p>
+        <div class="score-expression" aria-label="Exact room score equals the maximum, over assignments, of supported evidence weight divided by total retained evidence weight.">
+          <span>Exact room score</span><span aria-hidden="true">=</span>
+          <span class="score-ratio"><span>Maximum supported weight</span><span>Total retained weight</span></span>
+        </div>
+        <p>A score of 1 means one assignment explains every retained cue at full strength. Several rooms can reach that score for the same view.</p>
+      </aside>
       </div>
     </section>
 
