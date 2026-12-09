@@ -1,2 +1,0 @@
-"""CityObjectGroup parser module exports."""
-

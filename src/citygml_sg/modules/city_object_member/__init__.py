@@ -1,2 +1,0 @@
-"""cityObjectMember parser module exports."""
-

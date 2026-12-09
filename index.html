@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="Room-level indoor localization through soft conjunctive pattern matching on a building world graph. Research project from Dong-A University.">
+  <link rel="icon" href="data:,">
+  <noscript><style>.canvas-surface{display:none}</style></noscript>
+  <title>WorldGraph · Room-level indoor localization</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./rooms.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head wrap">
+    <a class="brand" href="./" aria-label="WorldGraph home"><span class="symbol" aria-hidden="true"><i></i><b></b><em></em></span> WorldGraph</a>
+    <nav aria-label="Main navigation"><a href="#method">Method</a><a href="#results">Results</a><a href="#code">Code</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="overline"><span class="rule"></span> Spatial computing · Dong-A University</p>
+        <h1 id="hero-title">Which room<br>explains <em>this view?</em></h1>
+        <p class="lead">Match the objects and spatial relations in a partial observation to rooms in a CityGML building model.</p>
+        <p class="authors">Young-Hoon Jo <span>·</span> Suk-Hwan Lee <span>·</span> Soo-Yol Ok</p>
+        <div class="hero-links"><a class="button" href="#results">Explore results <span aria-hidden="true">↓</span></a><a class="plain-link" href="https://github.com/JOyagdol/WorldGraph-Mathematics">GitHub repository <span class="external-icon" aria-hidden="true"></span></a></div>
+      </div>
+      <figure class="drawing" aria-labelledby="scene-title">
+        <div class="drawing-head"><span id="scene-title">The shared-wall clue</span><span>Illustrative example</span></div>
+        <div class="canvas-surface"><canvas id="rooms" width="640" height="275" aria-label="Two rooms each contain two doors. Both doors lie on one wall in room A and on separate walls in room B.">Room A has two doors on the same wall. Room B has two doors on different walls.</canvas></div>
+        <div class="drawing-foot"><div class="controls" role="group" aria-label="Choose observation evidence" hidden><button type="button" data-mode="objects" aria-pressed="false">Objects only</button><button type="button" data-mode="wall" aria-pressed="true">Add wall relation</button></div>
+        <figcaption id="explanation" aria-live="polite">Only room A has two doors on the same wall.</figcaption></div>
+      </figure>
+    </section>
+    <section class="method-band" id="method" aria-labelledby="method-title"><div class="wrap method-layout">
+      <div><p class="overline">Method</p><h2 id="method-title">From a view graph<br>to a room ranking.</h2></div>
+      <div class="body-copy"><p class="paper-title"><cite>Indoor Localization via Soft Conjunctive Pattern Matching on a Building World Graph</cite></p>
+      <p>A prepared observation graph describes visible objects, surfaces, openings and their relations. For each candidate space, the exact matcher seeks one assignment that jointly explains the object and relation evidence.</p>
+      <p>A deterministic category-first approximation groups objects by key before checking their relations. The manuscript bounds the gap to the exact score and the change in that score when anchors are deleted. The full ranking method uses a secondary rule to refine exact-score ties and reports the rank interval of any remaining tie.</p></div>
+    </div></section>
+    <section id="results" class="results wrap" aria-labelledby="results-title">
+      <p class="overline">Manuscript results</p><h2 id="results-title">Room retrieval on prepared views</h2>
+      <p class="section-intro">One rendered capture sequence, ten candidate spaces and 336 queries. The living room and kitchen form one open-plan candidate.</p>
+      <dl class="numbers"><div><dt>Tie-adjusted Hit@1</dt><dd>64.57<span>%</span></dd></div><div><dt>Tie-adjusted Hit@3</dt><dd>73.11<span>%</span></dd></div><div><dt>Unique first-place hits</dt><dd>203<span> / 336</span></dd></div></dl>
+      <div class="table-head"><h3>Five ranking settings</h3><span>Table 8 · 304-view subset</span></div>
+      <p class="table-copy">This post hoc subset contains 16 E101 views and 288 open-plan views. It excludes the 32 E104 queries. E104 remains one of the ten candidates.</p>
+      <div class="table-scroll" role="region" aria-label="Table 8 results, scroll horizontally on small screens" tabindex="0">
+      <table><caption class="sr">Room retrieval on 304 prepared queries, Table 8 of the manuscript</caption><thead><tr><th scope="col">Setting</th><th scope="col">Hit@1</th><th scope="col">Hit@3</th><th scope="col"><abbr title="Mean reciprocal rank">MRR</abbr></th><th scope="col"><abbr title="Mean target rank">MTR</abbr></th><th scope="col">Time (ms)</th></tr></thead><tbody>
+      <tr class="full"><th scope="row">Full</th><td>70.64%</td><td>77.70%</td><td>0.7709</td><td>2.4655</td><td>21.763 ± 0.223</td></tr>
+      <tr><th scope="row">Exact joint</th><td>63.83%</td><td>75.55%</td><td>0.7289</td><td>2.6480</td><td>0.851 ± 0.024</td></tr>
+      <tr><th scope="row">Category-first</th><td>60.02%</td><td>68.87%</td><td>0.6853</td><td>3.0296</td><td>0.485 ± 0.014</td></tr>
+      <tr><th scope="row">Objects only</th><td>60.02%</td><td>68.87%</td><td>0.6853</td><td>3.0296</td><td>0.442 ± 0.013</td></tr>
+      <tr><th scope="row">Relations only</th><td>15.16%</td><td>35.78%</td><td>0.2946</td><td>6.3964</td><td>0.717 ± 0.011</td></tr>
+      </tbody></table></div>
+      <details><summary>How ties and retrieval time are measured</summary><p>Hit@k assigns fractional credit across the target’s tied rank interval. Two candidates sharing first place each receive 0.5 for Hit@1. A unique first-place hit requires the target to rank first alone. Time is the mean ± sample standard deviation of three warm cohort means, from observation normalization to ranking with the map in memory. It excludes image recognition and map loading.</p></details>
+    </section>
+    <section id="code" class="code-band" aria-labelledby="code-title"><div class="wrap method-layout">
+      <div><p class="overline">Code &amp; data</p><h2 id="code-title">Run the public<br>example.</h2></div>
+      <div class="body-copy"><p>The public snapshot linked below includes a synthetic test suite and an earlier object-first ranking rule. The manuscript uses exact-joint scores first. The research map, prepared capture sequence and individual query logs are held locally.</p>
+      <p><a class="plain-link" href="https://github.com/JOyagdol/WorldGraph-Mathematics/blob/7fead0326c5bc80705f120701374f71a48426f00/README.md#run-the-public-example">Installation and test command <span class="external-icon" aria-hidden="true"></span></a></p></div>
+    </div></section>
+  </main>
+  <footer class="wrap"><span>WorldGraph · Dong-A University</span><a href="#main">Back to top ↑</a></footer>
+</body></html>

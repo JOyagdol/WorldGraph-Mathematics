@@ -1,1 +1,0 @@
-"""Image-to-OVG extraction and normalization helpers."""

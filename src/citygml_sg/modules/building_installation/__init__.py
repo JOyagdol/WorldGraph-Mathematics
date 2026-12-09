@@ -1,2 +1,0 @@
-"""BuildingInstallation parser module exports."""
-
