@@ -1,0 +1,6 @@
+[
+  {"query_id": "chair_pair", "target_room_id": "synthetic_room_a", "in_table8": true},
+  {"query_id": "appliance", "target_room_id": "synthetic_room_c", "in_table8": true},
+  {"query_id": "typed_chair", "target_room_id": "synthetic_room_b", "in_table8": true},
+  {"query_id": "hosted_window", "target_room_id": "synthetic_room_c", "in_table8": false}
+]

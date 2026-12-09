@@ -1,4 +1,6 @@
-# Table 8 room retrieval
+# Historical object-first Table 8 protocol
+
+This page documents the three-setting experiment reported at commit `7fead03`. The [final evaluation](final_evaluation.md) uses the exact score first, five settings and fractional credit for ties.
 
 The Table 8 entry point runs three variants of `shared_wall_or_single_opening_v1`. All use the same normalized observation, anchor selection and candidate pool. The map is built with the original semantic Room adapter, with any declared physical-space unions. A source-derived support ledger restricts stored opening-to-wall edges to the rooms supported by the source model. The entry point checks the ledger's snapshot identity and records the hashes of the ledger, snapshot, observations and candidate pool.
 

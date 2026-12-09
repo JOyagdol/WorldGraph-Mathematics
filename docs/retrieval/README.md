@@ -2,7 +2,7 @@
 
 이 폴더는 Neo4j world graph 기반 room retrieval 영역을 관리한다.
 
-The [manuscript score implementation](manuscript_scores.md) ranks rooms with the exact joint score, the deterministic category-first score, or object evidence alone.
+The [final manuscript evaluation](final_evaluation.md) includes the five-setting cohort runner, tie-aware aggregation and the Table 6 live-query protocol. The [score implementation](manuscript_scores.md) gives the mathematical objectives.
 
 
 범위:
@@ -92,4 +92,4 @@ GitHub 정리 과정에서는 기존 구현을 보존했다. 새로운 matching/
 - [Implementation contract, scope and execution commands](joint_evidence_v1.md)
 - [Theory alignment and unproven manuscript claims](joint_evidence_theory_alignment.md)
 
-The new benchmark entry point is `scripts/retrieval/run_oracle_evaluation.py`. Tests and synthetic fixtures were initially delivered unexecuted. After the user authorized Codex to run pytest on 2026-11-02, retrieval tests passed (135) and the full suite passed (159). No real-data experiment or measured accuracy/latency study has been executed. Real canonical GT IDs, annotations and the final Oracle protocol remain to be verified.
+The separate Oracle evaluation entry point is `scripts/retrieval/run_oracle_evaluation.py`. Its annotation-review requirements apply to an Oracle evaluation. The [manuscript experiment](final_evaluation.md) reports retrieval accuracy and time conditional on prepared observations from a rendered development sequence.

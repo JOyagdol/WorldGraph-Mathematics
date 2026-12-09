@@ -1,0 +1,7 @@
+{
+  "metadata": {"source_type": "synthetic_fixture"},
+  "objects": [
+    {"alias": "seat", "type": "BuildingFurniture", "subtype": "FoldingChair", "category": "chair", "confidence": 1, "visibility": 1}
+  ],
+  "relations": []
+}

@@ -17,6 +17,7 @@ dependencies = [
 dev = [
   "pytest>=8.0",
   "ruff>=0.6",
+  "ijson>=3.4",
 ]
 
 [tool.setuptools.packages.find]

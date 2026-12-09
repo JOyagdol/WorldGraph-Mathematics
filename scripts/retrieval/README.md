@@ -6,8 +6,9 @@
 
 Canonical scripts:
 
-0. `run_paper_table8.py`
-   - 현재 논문 표 8의 Full·객체만·관계만을 실행한다. Full은 객체 점수 동점에서 관측된 공유 벽 또는 단일 개구부 조건을 사용한다. 필요한 지도 증거와 질의별 순위 형식은 [표 8 실행 계약](../../docs/retrieval/paper_table8.md)을 따른다.
+0. [Final manuscript evaluation](../../docs/retrieval/final_evaluation.md)
+   - `run_final_room_retrieval.py` scores a cohort under all five settings. `summarize_paper_results.py` computes the tie-aware metrics and tables. `run_final_cypher_cases.py` evaluates the live Table 6 scenarios.
+   - `run_paper_table8.py` retains the [earlier object-first three-setting experiment](../../docs/retrieval/paper_table8.md).
    - `run_paper_accuracy.py`는 기존 결합 점수 기준선을 재현한다. [기존 기준선 실행 계약](../../docs/retrieval/paper_accuracy_reference.md)을 따른다.
 1. `room_localization_queries.py`
    - Neo4j world graph에 room-localization scenario query를 실행한다.

@@ -1,0 +1,6 @@
+[
+  {"query_id": "chair_pair", "observation": "../oracle/observations/duplicate_chairs.json"},
+  {"query_id": "appliance", "observation": "../oracle/observations/single_appliance.json"},
+  {"query_id": "typed_chair", "observation": "typed_chair.json"},
+  {"query_id": "hosted_window", "observation": "hosted_window.json"}
+]

@@ -1,0 +1,15 @@
+{"cohort":"table8","method":"full","pass":1,"query_count":3,"mean_ms":11}
+{"cohort":"table8","method":"full","pass":2,"query_count":3,"mean_ms":12}
+{"cohort":"table8","method":"full","pass":3,"query_count":3,"mean_ms":13}
+{"cohort":"table8","method":"exact","pass":1,"query_count":3,"mean_ms":21}
+{"cohort":"table8","method":"exact","pass":2,"query_count":3,"mean_ms":22}
+{"cohort":"table8","method":"exact","pass":3,"query_count":3,"mean_ms":23}
+{"cohort":"table8","method":"category_first","pass":1,"query_count":3,"mean_ms":31}
+{"cohort":"table8","method":"category_first","pass":2,"query_count":3,"mean_ms":32}
+{"cohort":"table8","method":"category_first","pass":3,"query_count":3,"mean_ms":33}
+{"cohort":"table8","method":"objects_only","pass":1,"query_count":3,"mean_ms":41}
+{"cohort":"table8","method":"objects_only","pass":2,"query_count":3,"mean_ms":42}
+{"cohort":"table8","method":"objects_only","pass":3,"query_count":3,"mean_ms":43}
+{"cohort":"table8","method":"relations_only","pass":1,"query_count":3,"mean_ms":51}
+{"cohort":"table8","method":"relations_only","pass":2,"query_count":3,"mean_ms":52}
+{"cohort":"table8","method":"relations_only","pass":3,"query_count":3,"mean_ms":53}

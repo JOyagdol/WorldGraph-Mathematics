@@ -1,0 +1,9 @@
+{
+  "metadata": {"source_type": "synthetic_fixture"},
+  "objects": [
+    {"alias": "pane", "type": "Opening", "category": "window", "confidence": 1, "visibility": 1}
+  ],
+  "relations": [
+    {"source": "pane", "type": "HOSTED_BY", "target": "WallSurface", "weight": 1}
+  ]
+}
