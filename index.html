@@ -2,64 +2,92 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f8f6ef">
-  <meta name="description" content="Room-level indoor localization through soft conjunctive pattern matching on a building world graph. Research project from Dong-A University.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indoor Localization via Soft Conjunctive Pattern Matching on a Building World Graph</title>
+  <meta name="description" content="Young-Hoon Jo, Suk-Hwan Lee and Soo-Yol Ok study how a partial graph of an indoor view can identify rooms in a CityGML building model.">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:,">
-  <noscript><style>.canvas-surface{display:none}</style></noscript>
-  <title>WorldGraph · Room-level indoor localization</title>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./rooms.js" defer></script>
+  <link rel="stylesheet" href="./paper.css">
+  <script src="./paper.js" defer></script>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-head wrap">
-    <a class="brand" href="./" aria-label="WorldGraph home"><span class="symbol" aria-hidden="true"><i></i><b></b><em></em></span> WorldGraph</a>
-    <nav aria-label="Main navigation"><a href="#method">Method</a><a href="#results">Results</a><a href="#code">Code</a></nav>
-  </header>
+<body id="top">
+  <a class="skip" href="#main">Skip to paper</a>
+  <header class="mast"><div class="wide mast-inner">
+    <a href="#top" class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>WorldGraph</a>
+    <nav aria-label="Paper sections"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></nav>
+  </div></header>
   <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="overline"><span class="rule"></span> Spatial computing · Dong-A University</p>
-        <h1 id="hero-title">Which room<br>explains <em>this view?</em></h1>
-        <p class="lead">Match the objects and spatial relations in a partial observation to rooms in a CityGML building model.</p>
-        <p class="authors">Young-Hoon Jo <span>·</span> Suk-Hwan Lee <span>·</span> Soo-Yol Ok</p>
-        <div class="hero-links"><a class="button" href="#results">Explore results <span aria-hidden="true">↓</span></a><a class="plain-link" href="https://github.com/JOyagdol/WorldGraph-Mathematics">GitHub repository <span class="external-icon" aria-hidden="true"></span></a></div>
+    <div class="paper-head wide">
+      <h1>Indoor Localization via Soft Conjunctive Pattern Matching on a Building World Graph</h1>
+      <p class="authors"><span>Young-Hoon Jo<sup>1</sup></span>, <span>Suk-Hwan Lee<sup>2,*</sup></span>, <span>Soo-Yol Ok<sup>2,*</sup></span></p>
+      <p class="affiliations"><sup>1</sup> Graduate School, Department of Computer Engineering <span>·</span> <sup>2</sup> Department of Computer Engineering<br>Dong-A University, Busan, Republic of Korea</p>
+      <p class="corresponding">* Corresponding authors</p>
+      <div class="actions"><a href="https://github.com/JOyagdol/WorldGraph-Mathematics"><span aria-hidden="true">〈/〉</span> Code</a><a href="#results"><span aria-hidden="true">▥</span> Results</a><a href="#citation"><span aria-hidden="true">❞</span> BibTeX</a></div>
+    </div>
+
+    <figure class="teaser wide" aria-labelledby="teaser-title">
+      <div class="figure-head"><h2 id="teaser-title">From a building model to a room ranking</h2>
+      <div class="switch" role="group" aria-label="Map and observation representation" id="view-switch" hidden>
+        <button type="button" data-view="scene" aria-pressed="true">Scene views</button><button type="button" data-view="graph" aria-pressed="false">Graph views</button>
+      </div></div>
+      <div class="rooms">
+        <div class="panel"><div class="crop building" role="img" aria-label="Cutaway illustration of a furnished 3D building model"></div><p><strong>Map</strong> Building World Graph</p></div>
+        <div class="panel"><div class="crop observation" role="img" aria-label="Illustrative indoor view in the public framework diagram"></div><p><strong>Query</strong> Prepared observation graph</p></div>
+        <div class="panel rank-panel"><div class="ranking-preview" aria-label="In the shared-wall example the open-plan space ranks first and E201 ranks second"><div><b>1</b><span>Open-plan living / kitchen</span></div><div><b>2</b><span>E201</span></div></div><p><strong>Output</strong> Candidate room ranking</p></div>
       </div>
-      <figure class="drawing" aria-labelledby="scene-title">
-        <div class="drawing-head"><span id="scene-title">The shared-wall clue</span><span>Illustrative example</span></div>
-        <div class="canvas-surface"><canvas id="rooms" width="640" height="275" aria-label="Two rooms each contain two doors. Both doors lie on one wall in room A and on separate walls in room B.">Room A has two doors on the same wall. Room B has two doors on different walls.</canvas></div>
-        <div class="drawing-foot"><div class="controls" role="group" aria-label="Choose observation evidence" hidden><button type="button" data-mode="objects" aria-pressed="false">Objects only</button><button type="button" data-mode="wall" aria-pressed="true">Add wall relation</button></div>
-        <figcaption id="explanation" aria-live="polite">Only room A has two doors on the same wall.</figcaption></div>
-      </figure>
+      <figcaption id="figure-note" aria-live="polite">The map and view illustrate the two inputs using the <a href="./figures/public-framework.png">public framework diagram</a>. The ranking is from a separate manuscript example in which two observed doors share a wall.</figcaption>
+    </figure>
+
+    <section id="abstract" class="abstract text-width">
+      <h2>Abstract</h2>
+      <p>A building digital twin represents rooms, openings, surfaces and furniture. Given a partial observation of those elements, which rooms can explain it? We formulate coarse indoor localization at room level as weighted soft conjunctive matching between a prepared observation graph and candidate room subgraphs. The exact score jointly optimizes object assignments and relation evidence. We bound both the loss from a category-first approximation and the change in the exact score after anchor deletion.</p>
+      <p>Across ten candidate spaces and 336 prepared graphs from one rendered sequence, the full ranking method achieved tie-adjusted Hit@1 of 64.57% and Hit@3 of 73.11%. The target ranked uniquely first in 203 views, including none of the 32 E104 views. On a post hoc subset of 304 views from two target spaces, refining exact-score ties with secondary object and opening evidence raised Hit@1 from 63.83% to 70.64%. With the map in memory, exact and full retrieval took a mean of 0.851 and 21.763 ms per prepared query on this subset. Across all 3,360 query–space pairs, the mean approximation gap was 0.1085 and every gap satisfied its bound.</p>
     </section>
-    <section class="method-band" id="method" aria-labelledby="method-title"><div class="wrap method-layout">
-      <div><p class="overline">Method</p><h2 id="method-title">From a view graph<br>to a room ranking.</h2></div>
-      <div class="body-copy"><p class="paper-title"><cite>Indoor Localization via Soft Conjunctive Pattern Matching on a Building World Graph</cite></p>
-      <p>A prepared observation graph describes visible objects, surfaces, openings and their relations. For each candidate space, the exact matcher seeks one assignment that jointly explains the object and relation evidence.</p>
-      <p>A deterministic category-first approximation groups objects by key before checking their relations. The manuscript bounds the gap to the exact score and the change in that score when anchors are deleted. The full ranking method uses a secondary rule to refine exact-score ties and reports the rank interval of any remaining tie.</p></div>
-    </div></section>
-    <section id="results" class="results wrap" aria-labelledby="results-title">
-      <p class="overline">Manuscript results</p><h2 id="results-title">Room retrieval on prepared views</h2>
-      <p class="section-intro">One rendered capture sequence, ten candidate spaces and 336 queries. The living room and kitchen form one open-plan candidate.</p>
-      <dl class="numbers"><div><dt>Tie-adjusted Hit@1</dt><dd>64.57<span>%</span></dd></div><div><dt>Tie-adjusted Hit@3</dt><dd>73.11<span>%</span></dd></div><div><dt>Unique first-place hits</dt><dd>203<span> / 336</span></dd></div></dl>
-      <div class="table-head"><h3>Five ranking settings</h3><span>Table 8 · 304-view subset</span></div>
-      <p class="table-copy">This post hoc subset contains 16 E101 views and 288 open-plan views. It excludes the 32 E104 queries. E104 remains one of the ten candidates.</p>
-      <div class="table-scroll" role="region" aria-label="Table 8 results, scroll horizontally on small screens" tabindex="0">
-      <table><caption class="sr">Room retrieval on 304 prepared queries, Table 8 of the manuscript</caption><thead><tr><th scope="col">Setting</th><th scope="col">Hit@1</th><th scope="col">Hit@3</th><th scope="col"><abbr title="Mean reciprocal rank">MRR</abbr></th><th scope="col"><abbr title="Mean target rank">MTR</abbr></th><th scope="col">Time (ms)</th></tr></thead><tbody>
-      <tr class="full"><th scope="row">Full</th><td>70.64%</td><td>77.70%</td><td>0.7709</td><td>2.4655</td><td>21.763 ± 0.223</td></tr>
+
+    <section id="method" class="section wide">
+      <h2>Method</h2>
+      <div class="method-grid"><div>
+        <h3>Building World Graph</h3><p>Each candidate space has a subgraph of its boundary surfaces, openings, furniture and spatial relations. A prepared view graph expresses observed cues in the same vocabulary.</p>
+        <h3>One assignment for objects and relations</h3><p>The exact matcher maps observed nodes to distinct room nodes with compatible keys. A relation contributes when its endpoints map to nodes joined by a compatible edge. The room score is the fraction of the total weighted evidence explained by that assignment.</p>
+        <h3>When rooms tie</h3><p>Full orders spaces by the exact score, then compares secondary object and opening evidence within a tie. In one open-plan view, objects alone tied all ten spaces. Exact matching narrowed first place to two. Two doors on the same wall then distinguished the open-plan space from E201.</p>
+      </div>
+      <figure class="paper-fig"><a href="./figures/public-framework.png" aria-label="Open the public framework diagram at full size"><img src="./figures/public-framework.png" width="1450" height="1526" loading="lazy" alt="Public framework schematic with parallel paths for a reference map and indoor observation, followed by matching and a candidate-room ranking."></a>
+        <figcaption><b>Framework.</b> The public repository’s overview of map construction and view matching. Scores in the drawing are illustrative. <a href="./figures/public-framework.png">View full size ↗</a></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="results" class="section wide">
+      <h2>Retrieval results</h2><p class="introduction">One rendered sequence supplied 336 prepared observations. Every query ranked the same ten candidate spaces. The table separates the complete cohort from the two subsets used to analyze ties.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Cohort results"><table>
+        <caption>Full ranking by evaluation cohort</caption>
+        <thead><tr><th scope="col">Evaluation cohort</th><th scope="col">Queries</th><th scope="col">Hit@1</th><th scope="col">Hit@3</th><th scope="col">Unique first</th></tr></thead>
+        <tbody><tr class="featured"><th scope="row">Complete sequence</th><td>336</td><td>64.57%</td><td>73.11%</td><td>203 / 336</td></tr><tr><th scope="row">Table 8 · E101 and open-plan</th><td>304</td><td>70.64%</td><td>77.70%</td><td>203 / 304</td></tr><tr><th scope="row">Table 9 · After removing ten-way ties</th><td>222</td><td>93.04%</td><td>95.31%</td><td>203 / 222</td></tr></tbody>
+      </table></div>
+      <p class="note">Table 8 excludes the 32 E104 views after inspection, while E104 remains a candidate. Table 9 removes 82 queries on which Full tied all ten spaces. The number of unique first-place hits stays at 203 across all three rows.</p>
+      <div class="experiment"><div class="figure-head"><h3>How the ranking settings compare</h3><label class="select" hidden>Metric <select id="metric"><option value="1">Hit@1</option><option value="2">Hit@3</option><option value="5">Mean query time</option></select></label></div>
+      <p class="small">Table 8 · 304 prepared queries · 10 candidate spaces</p><div id="chart" hidden></div><p id="chart-readout" class="sr" aria-live="polite"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="All Table 8 metrics"><table id="rankings">
+      <caption class="sr">All metrics for the five settings on the 304-view subset</caption>
+      <thead><tr><th scope="col">Ranking setting</th><th scope="col">Hit@1</th><th scope="col">Hit@3</th><th scope="col"><abbr title="Mean reciprocal rank">MRR</abbr></th><th scope="col"><abbr title="Mean target rank">MTR</abbr></th><th scope="col">Time (ms)</th></tr></thead>
+      <tbody><tr class="featured"><th scope="row">Full</th><td>70.64%</td><td>77.70%</td><td>0.7709</td><td>2.4655</td><td>21.763 ± 0.223</td></tr>
       <tr><th scope="row">Exact joint</th><td>63.83%</td><td>75.55%</td><td>0.7289</td><td>2.6480</td><td>0.851 ± 0.024</td></tr>
       <tr><th scope="row">Category-first</th><td>60.02%</td><td>68.87%</td><td>0.6853</td><td>3.0296</td><td>0.485 ± 0.014</td></tr>
       <tr><th scope="row">Objects only</th><td>60.02%</td><td>68.87%</td><td>0.6853</td><td>3.0296</td><td>0.442 ± 0.013</td></tr>
-      <tr><th scope="row">Relations only</th><td>15.16%</td><td>35.78%</td><td>0.2946</td><td>6.3964</td><td>0.717 ± 0.011</td></tr>
-      </tbody></table></div>
-      <details><summary>How ties and retrieval time are measured</summary><p>Hit@k assigns fractional credit across the target’s tied rank interval. Two candidates sharing first place each receive 0.5 for Hit@1. A unique first-place hit requires the target to rank first alone. Time is the mean ± sample standard deviation of three warm cohort means, from observation normalization to ranking with the map in memory. It excludes image recognition and map loading.</p></details>
+      <tr><th scope="row">Relations only</th><td>15.16%</td><td>35.78%</td><td>0.2946</td><td>6.3964</td><td>0.717 ± 0.011</td></tr></tbody></table></div>
+      <p class="note">Hit@k assigns fractional credit within a tie. Two candidates sharing first place each receive ½ for Hit@1. Time is the mean ± sample standard deviation of three warm CPU cohort means, from in-memory query normalization through ranking.</p></div>
+      <div class="stability"><div><h3>What happens when cues disappear?</h3><p>Deleting evidence with total weight δ from a query of weight Z changes any room’s exact score by at most δ/Z, provided δ &lt; Z. On 48 views with three deletion orders, the exact and approximate scores stayed within their respective bounds in all 8,640 comparisons per method.</p></div>
+      <div class="stability-data"><table><caption>Full ranking under evidence deletion</caption><thead><tr><th scope="col">Nominal budget</th><th scope="col">Hit@1</th><th scope="col">Hit@3</th><th scope="col">MRR</th></tr></thead><tbody><tr><th scope="row">0</th><td>37.29%</td><td>50.71%</td><td>0.5034</td></tr><tr><th scope="row">0.5</th><td>33.45%</td><td>47.37%</td><td>0.4726</td></tr></tbody></table><p class="note">At the nominal 0.5 budget, the masks removed an average of 29.71% of the initial evidence weight on the revised map.</p></div></div>
     </section>
-    <section id="code" class="code-band" aria-labelledby="code-title"><div class="wrap method-layout">
-      <div><p class="overline">Code &amp; data</p><h2 id="code-title">Run the public<br>example.</h2></div>
-      <div class="body-copy"><p>The public snapshot linked below includes a synthetic test suite and an earlier object-first ranking rule. The manuscript uses exact-joint scores first. The research map, prepared capture sequence and individual query logs are held locally.</p>
-      <p><a class="plain-link" href="https://github.com/JOyagdol/WorldGraph-Mathematics/blob/7fead0326c5bc80705f120701374f71a48426f00/README.md#run-the-public-example">Installation and test command <span class="external-icon" aria-hidden="true"></span></a></p></div>
-    </div></section>
-  </main>
-  <footer class="wrap"><span>WorldGraph · Dong-A University</span><a href="#main">Back to top ↑</a></footer>
+
+    <section id="code" class="section text-width"><h2>Code and data</h2><p>The <a href="https://github.com/JOyagdol/WorldGraph-Mathematics">public repository</a> includes the graph schema, a retrieval implementation and synthetic examples. The <a href="https://github.com/JOyagdol/WorldGraph-Mathematics/blob/7fead0326c5bc80705f120701374f71a48426f00/README.md#run-the-public-example">documented example at commit 7fead03</a> uses an earlier object-first ranking rule. The numbers on this page come from the manuscript’s exact-first evaluation. The original testbed building model is access-restricted.</p></section>
+    <section id="citation" class="section text-width cite"><div class="figure-head"><h2>Citation</h2><button type="button" class="copy" id="copy" hidden>Copy BibTeX</button></div>
+      <pre><code id="bib">@unpublished{jo2026worldgraph,
+  title  = {Indoor Localization via Soft Conjunctive Pattern Matching on a Building World Graph},
+  author = {Jo, Young-Hoon and Lee, Suk-Hwan and Ok, Soo-Yol},
+  year   = {2026},
+  note   = {Research manuscript},
+  url    = {https://joyagdol.github.io/WorldGraph-Mathematics/}
+}</code></pre><span id="copy-status" class="small" role="status"></span>
+    </section>
+  </main><footer class="wide"><span>WorldGraph · Dong-A University</span><a href="#top">Back to top ↑</a></footer>
 </body></html>
